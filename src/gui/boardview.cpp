@@ -58,12 +58,12 @@ QPixmap BoardView::loadAndRenderSvg(const QString& filePath, int size) const
     }
 
     const qreal dpr = devicePixelRatioF();
-    QPixmap pixmap(size, size);
+    QPixmap pixmap(qRound(size * dpr), qRound(size * dpr));
     pixmap.setDevicePixelRatio(dpr);
     pixmap.fill(Qt::transparent);
 
     QPainter painter(&pixmap);
-    svgRenderer.render(&painter);
+    svgRenderer.render(&painter, QRectF(0, 0, size, size));
 
     return pixmap;
 }
@@ -81,9 +81,11 @@ std::unique_ptr<QGraphicsPixmapItem> BoardView::createPiece(const QString& key, 
     const QPixmap pixmap = pieceIcons.value(key);
     item->setPixmap(pixmap);
     item->setScale(1.0);
+    item->setZValue(300);
 
-    const qreal xOffset = (squareSize - pixmap.width()) / 2.0;
-    const qreal yOffset = (squareSize - pixmap.height()) / 2.0;
+    const QSizeF logicalSize = pixmap.deviceIndependentSize();
+    const qreal xOffset = (squareSize - logicalSize.width()) / 2.0;
+    const qreal yOffset = (squareSize - logicalSize.height()) / 2.0;
     item->setPos(col * squareSize + xOffset, row * squareSize + yOffset);
 
     return item;
@@ -144,8 +146,8 @@ void BoardView::showSelection(chess::Position pos)
     const QRectF r(pos.x * squareSize, pos.y * squareSize, squareSize, squareSize);
 
     if (!selectionItem) {
-        selectionItem = scene->addRect(r, QPen(QColor(255, 215, 0, 200), 2.0), QBrush(QColor(255, 215, 0, 60)));
-        selectionItem->setZValue(1000);
+        selectionItem = scene->addRect(r, Qt::NoPen, QBrush(QColor(255, 215, 0, 60)));
+        selectionItem->setZValue(100);
     } else {
         selectionItem->setRect(r);
         selectionItem->setVisible(true);
@@ -189,13 +191,13 @@ void BoardView::showMoveHints(const std::vector<chess::Position>& movement,
     clearMoveHints();
 
     const qreal rDot = squareSize * 0.18;
-    const qreal rRing = squareSize * 0.46;
     const qreal center = squareSize * 0.5;
+    const qreal ringWidth = 10.0;
+    const qreal ringInset = ringWidth * 0.5;
+    const qreal ringDiameter = squareSize - 2 * ringInset;
 
     const QBrush dotBrush(QColor(20, 20, 20, 45));
-    QPen ringPen(QColor(40, 40, 40, 60), 3.0);
-    ringPen.setCosmetic(true);
-
+    QPen ringPen(QColor(40, 40, 40, 45), ringWidth);
     ringPen.setCosmetic(true);
     ringPen.setCapStyle(Qt::RoundCap);
     ringPen.setJoinStyle(Qt::RoundJoin);
@@ -211,9 +213,9 @@ void BoardView::showMoveHints(const std::vector<chess::Position>& movement,
 
     // Capture moves (ring)
     for (const auto& pos : captures) {
-        const qreal x = pos.x * squareSize + (squareSize - 2 * rRing) * 0.5;
-        const qreal y = pos.y * squareSize + (squareSize - 2 * rRing) * 0.5;
-        auto* ring = scene->addEllipse(x, y, 2 * rRing, 2 * rRing, ringPen, Qt::NoBrush);
+        const qreal x = pos.x * squareSize + ringInset;
+        const qreal y = pos.y * squareSize + ringInset;
+        auto* ring = scene->addEllipse(x, y, ringDiameter, ringDiameter, ringPen, Qt::NoBrush);
         ring->setZValue(1100);
         moveHintItems.push_back(ring);
     }
