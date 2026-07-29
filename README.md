@@ -1,54 +1,58 @@
 # ChessQt
 
-## Description
+A desktop chessboard application built with C++ and Qt.
 
-ChessQt is a simple chess interface built with C++ and Qt. It features a chessboard where users can move pieces, play chess and experiment with test positions.
-
-## Demo
-
-![demo_chessqt](https://github.com/user-attachments/assets/a4ae1e3a-d32f-4304-8989-9048c8f88231)
+![ChessQt demo](https://github.com/user-attachments/assets/a4ae1e3a-d32f-4304-8989-9048c8f88231)
 
 ## Features
 
-- Basic chess rules implementation
-- Piece and movement highlighting
-- Practice mode (free piece movement)
-- Pre made scenarios (test positions)
+- Standard chessboard setup
+- Legal move highlighting
+- Check and checkmate detection
+- Practice mode
+- Several test positions
 
-## Building
+## Current limitations
 
-**Prerequisites:**
-- Qt6 (or Qt5)
-- CMake 3.16+
-- C++17 compatible compiler
+ChessQt is still under development. Castling, en passant, pawn promotion, stalemate, and draw rules are not yet implemented.
+
+## Requirements
+
+- Qt 5 or Qt 6 with Widgets and SVG support
+- CMake 3.16 or newer
+- A C++17-compatible compiler
+
+### macOS with Homebrew
+
+```bash
+brew install cmake qt
+```
+
+## Build and run
 
 ```bash
 cmake --preset debug
-cmake --build build/debug
+cmake --build --preset debug
+```
+
+On Linux:
+
+```bash
 ./build/debug/ChessQt
 ```
 
-For release builds:
+On macOS:
+
 ```bash
-cmake --workflow --preset release
+open build/debug/ChessQt.app
 ```
 
-## Project Structure
+After the initial configuration, you usually only need to rebuild:
 
+```bash
+cmake --build --preset debug
 ```
-src/
-├── board.cpp/h       # Game logic and state management
-├── piece.h           # Abstract base piece class
-├── king/queen/...    # Piece implementations
-├── tempmove.h        # RAII helper for move simulation
-└── gui/
-    ├── mainwindow    # Main application window
-    └── boardview     # Chess board rendering
-```
-
-> Uses `std::unique_ptr` for memory management and Qt's signal/slot architecture for UI updates.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
-
+Licensed under the MIT License. See [LICENSE](LICENSE).
